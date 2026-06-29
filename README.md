@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Card Centering Tool
 
-## Getting Started
+Upload the front and back of a trading card, align two overlay boxes to the
+card's outer cut and inner frame, and the app measures the **centering** the same
+way graders (PSA / BGS / TAG) do — comparing border widths into ratios like
+`52 / 48`, where `50 / 50` is perfect. It also gives a PSA-style centering-grade
+estimate.
 
-First, run the development server:
+## Features
+
+- **Front + back panels** with drag-and-drop, file picker, and **mobile camera** capture.
+- **Dual-rectangle overlay** — cyan = card edge, orange = frame edge — with 8 resize
+  handles each, plus drag-to-move.
+- **Live centering math**: Left/Right and Top/Bottom ratios + a per-side grade.
+- **Overall grade** combining front (strict) and back (looser) tolerances.
+- **Straighten / rotate** controls (fine ±15° slider + 90° turns) for crooked photos.
+- **Export annotated PNG** of each card.
+- **Saved gradings** history (stored locally in your browser).
+- **ImageKit optimization**: uploads are served as auto-format/quality, resized
+  images. Works without ImageKit too — it falls back to the local file.
+
+## Getting started
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ImageKit setup (optional)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The app runs fine without ImageKit. To turn on cloud optimization + storage:
 
-## Learn More
+1. Create a free account at [imagekit.io](https://imagekit.io) and open
+   **Developer options → API keys**.
+2. Copy `.env.local.example` to `.env.local` and fill in:
+   - `NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY`
+   - `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT`
+   - `IMAGEKIT_PRIVATE_KEY` (server-only)
+3. Restart `npm run dev`.
 
-To learn more about Next.js, take a look at the following resources:
+The browser fetches short-lived upload credentials from `/api/upload-auth`
+(which uses the private key server-side), then uploads directly to ImageKit.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How it works
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Boxes are stored in canvas-normalized coordinates, so the centering ratios are
+  resolution-independent and the overlay stays put when the window resizes.
+- Centering math lives in [`lib/centering.ts`](lib/centering.ts); the interactive
+  editor is [`components/CardSlot.tsx`](components/CardSlot.tsx).
+- The measuring canvas prefers the CORS-enabled ImageKit image when available and
+  falls back to the local file, so PNG export is always allowed (never tainted).
 
-## Deploy on Vercel
+## Tech
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · `@imagekit/next`.
